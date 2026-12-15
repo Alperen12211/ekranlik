@@ -1,0 +1,8 @@
+bin/
+obj/
+publish/
+Ekranlik-Windows-x64.zip
+release/
+installer/dependencies/vc_redist.x64.exe
+*.user
+*.suo
