@@ -85,6 +85,8 @@ public partial class MainWindow : Window
             EmptyState.Visibility=pageItems.Length==0?Visibility.Visible:Visibility.Collapsed;
             if(pageItems.Length==0) EmptyTitle.Text=_mode=="missing"?"Eksik dosya kaydı yok":string.IsNullOrWhiteSpace(SearchBox.Text)?"Henüz arşivde görsel yok":"Aramana uygun sonuç bulunamadı";
             ResultTitle.Text=_mode switch{"favorites"=>"Favorilerin","duplicates"=>"Aynı dosyanın kopyaları","today"=>"Bugün güncellenenler","missing"=>"Dosyası bulunamayanlar",_=>_folderScope is not null?"Klasör içindekiler":string.IsNullOrWhiteSpace(SearchBox.Text)?"Son eklenenler":"Arama sonuçları"};
+            if(_cards.Count==0)ClearSelection();
+            else if(_selected is null||_cards.All(card=>card.Item.Id!=_selected.Item.Id))await SelectCardAsync(_cards[0]);
         }catch(Exception ex){if(generation==_queryGeneration)StatusText.Text="Arşiv okunamadı: "+ex.Message;}
     }
     private async void PreviousPage_Click(object sender,RoutedEventArgs e)
@@ -108,7 +110,7 @@ public partial class MainWindow : Window
         using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
         var bmp=new BitmapImage();bmp.BeginInit();bmp.StreamSource=stream;bmp.DecodePixelWidth=decodeWidth;bmp.CacheOption=BitmapCacheOption.OnLoad;bmp.CreateOptions=BitmapCreateOptions.IgnoreColorProfile;bmp.EndInit();bmp.Freeze();return bmp;
     }
-    private void Search_TextChanged(object sender,TextChangedEventArgs e){_debounce.Stop();_debounce.Start();}
+    private void Search_TextChanged(object sender,TextChangedEventArgs e){SearchPlaceholder.Visibility=string.IsNullOrEmpty(SearchBox.Text)?Visibility.Visible:Visibility.Collapsed;_debounce.Stop();_debounce.Start();}
     private async void Search_KeyDown(object sender,KeyEventArgs e){if(e.Key==Key.Enter){_debounce.Stop();await RefreshAsync();}}
     private void OpenSearch()
     {
@@ -166,8 +168,19 @@ public partial class MainWindow : Window
     }
     private async void Result_Click(object sender,RoutedEventArgs e)
     {
-        if(sender is not Button{Tag:ScreenshotCard card})return;_selected=card; DetailName.Text=card.Name;DetailMeta.Text=$"{card.Item.Modified.ToLocalTime():f}\n{card.Item.Path}";OcrBox.Text=card.Item.OcrText;TagsBox.Text=card.Item.Tags;NoteBox.Text=card.Item.Note;SyncFavoriteButton();
-        try{var bmp=await Task.Run(()=>ReadBitmap(card.Item.Path,1600));if(_selected?.Item.Id==card.Item.Id)PreviewImage.Source=bmp;}catch{if(_selected?.Item.Id==card.Item.Id)PreviewImage.Source=null;}
+        if(sender is not Button{Tag:ScreenshotCard card})return;await SelectCardAsync(card);
+    }
+    private async Task SelectCardAsync(ScreenshotCard card)
+    {
+        _selected=card;DetailName.Text=card.Name;DetailMeta.Text=$"{card.Item.Modified.ToLocalTime():g}  ·  {Path.GetFileName(card.Item.Path)}";DetailMeta.ToolTip=card.Item.Path;
+        OcrBox.Text=card.Item.OcrText;TagsBox.Text=card.Item.Tags;NoteBox.Text=card.Item.Note;SyncFavoriteButton();PreviewImage.Source=null;PreviewPlaceholder.Visibility=Visibility.Visible;
+        try{var bmp=await Task.Run(()=>ReadBitmap(card.Item.Path,1600));if(_selected?.Item.Id==card.Item.Id){PreviewImage.Source=bmp;PreviewPlaceholder.Visibility=Visibility.Collapsed;}}
+        catch{if(_selected?.Item.Id==card.Item.Id){PreviewImage.Source=null;PreviewPlaceholder.Visibility=Visibility.Visible;}}
+    }
+    private void ClearSelection()
+    {
+        _selected=null;PreviewImage.Source=null;PreviewPlaceholder.Visibility=Visibility.Visible;DetailName.Text="Görsel seç";DetailMeta.Text="Seçtiğin görselin ayrıntıları burada görünür.";DetailMeta.ToolTip=null;
+        OcrBox.Clear();TagsBox.Clear();NoteBox.Clear();FavoriteButton.Content="☆";FavoriteButton.Foreground=(Brush)FindResource("Muted");
     }
     private void SyncFavoriteButton(){if(_selected is null)return;FavoriteButton.Content=_selected.Item.Favorite?"★":"☆";FavoriteButton.Foreground=_selected.FavoriteBrush;FavoriteButton.ToolTip=_selected.Item.Favorite?"Favorilerden çıkar":"Favorilere ekle";}
     private async Task ToggleFavoriteAsync(ScreenshotItem item)

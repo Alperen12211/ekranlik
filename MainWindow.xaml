@@ -7,10 +7,10 @@
         Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
         FontFamily="Segoe UI" WindowStartupLocation="CenterScreen">
   <Grid>
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="230"/>
+        <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="220"/>
       <ColumnDefinition Width="*"/>
-      <ColumnDefinition Width="360"/>
+      <ColumnDefinition Width="330"/>
     </Grid.ColumnDefinitions>
 
     <Border Grid.Column="0" Background="#0E1116" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="18,22">
@@ -51,7 +51,7 @@
               <TextBlock Text="Görseller ve OCR metinleri bu bilgisayarda kalır. İnternete gönderilmez." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Ekranlık  ·  v1.0.2" Foreground="{StaticResource Muted}" FontSize="10" Margin="8,12,0,0"/>
+          <TextBlock Text="Ekranlık  ·  v1.0.3" Foreground="{StaticResource Muted}" FontSize="10" Margin="8,12,0,0"/>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <ItemsControl x:Name="FolderList">
@@ -59,7 +59,9 @@
               <DataTemplate>
                 <DockPanel Margin="4,3">
                   <Button Content="×" Tag="{Binding}" Padding="4,1" FontSize="13" Background="Transparent" BorderBrush="Transparent" DockPanel.Dock="Right" Click="RemoveFolder_Click"/>
-                  <Button Content="{Binding}" Tag="{Binding}" Padding="7,7" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Click="Folder_Click"/>
+                  <Button Tag="{Binding}" ToolTip="{Binding}" Padding="8,8" HorizontalContentAlignment="Left" Background="Transparent" BorderBrush="Transparent" Click="Folder_Click">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="▱" Foreground="{StaticResource Muted}" Width="22"/><TextBlock Text="{Binding}" MaxWidth="130" TextTrimming="CharacterEllipsis"/></StackPanel>
+                  </Button>
                 </DockPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -83,8 +85,8 @@
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <StackPanel>
-          <TextBlock Text="Görsel hafızan" FontSize="25" FontWeight="SemiBold"/>
-          <TextBlock x:Name="Subtitle" Text="Ekran görüntülerinde kaybolma; hatırladığın kelimeyi ara." Foreground="{StaticResource Muted}" Margin="0,5,0,0"/>
+          <TextBlock Text="Ekran görüntüleri" FontSize="26" FontWeight="SemiBold"/>
+          <TextBlock x:Name="Subtitle" Text="Bul, düzenle ve yeniden aç." Foreground="{StaticResource Muted}" Margin="0,5,0,0"/>
         </StackPanel>
         <Button x:Name="SearchToggleButton" Grid.Column="1" Content="⌕  Ara" ToolTip="Aramayı aç (Ctrl+K)" Click="SearchToggle_Click" Margin="0,2,9,0"/>
         <Button Grid.Column="2" Content="↻  Taramayı başlat" Click="Scan_Click" Margin="0,2,9,0"/>
@@ -99,31 +101,35 @@
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
           <TextBlock Text="⌕" FontSize="23" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="3,0,10,0"/>
-          <TextBox x:Name="SearchBox" Grid.Column="1" BorderThickness="0" Background="Transparent" Padding="3,8" FontSize="15" VerticalContentAlignment="Center" ToolTip="Ekran görüntülerinde ve OCR metinlerinde ara" TextChanged="Search_TextChanged" KeyDown="Search_KeyDown"/>
+          <Grid Grid.Column="1">
+            <TextBox x:Name="SearchBox" BorderThickness="0" Background="Transparent" Padding="3,8" FontSize="15" VerticalContentAlignment="Center" ToolTip="Ekran görüntülerinde ve OCR metinlerinde ara" TextChanged="Search_TextChanged" KeyDown="Search_KeyDown"/>
+            <TextBlock x:Name="SearchPlaceholder" Text="Dosya adı, OCR metni veya etikette ara" Foreground="{StaticResource Muted}" FontSize="13" Margin="15,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          </Grid>
           <Button Grid.Column="2" Content="Kapat  ×" FontSize="11" Foreground="{StaticResource Muted}" Background="Transparent" BorderBrush="Transparent" Padding="8,5" Click="SearchToggle_Click"/>
         </Grid>
       </Border>
 
       <Grid Grid.Row="2">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <DockPanel Margin="2,0,2,12">
-          <TextBlock x:Name="ResultTitle" Text="Son eklenenler" FontWeight="SemiBold" FontSize="15"/>
-          <TextBlock x:Name="CountText" Text="0 görsel" Foreground="{StaticResource Muted}" DockPanel.Dock="Right"/>
-        </DockPanel>
+        <Grid Margin="2,0,2,12">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock x:Name="ResultTitle" Text="Son eklenenler" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+          <Border Grid.Column="1" Background="{StaticResource Panel2}" CornerRadius="10" Padding="9,5"><TextBlock x:Name="CountText" Text="0 görsel" Foreground="{StaticResource Muted}" FontSize="11"/></Border>
+        </Grid>
         <Grid Grid.Row="1">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <ItemsControl x:Name="Results">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="245"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" Margin="0,0,12,12">
+                  <Border Style="{StaticResource ScreenshotCardBorderStyle}" ClipToBounds="True" Margin="0,0,12,12">
                     <Grid>
-                      <Grid.RowDefinitions><RowDefinition Height="145"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                      <Border Background="#0D1015" IsHitTestVisible="False"><Image Source="{Binding Thumb}" Stretch="UniformToFill" IsHitTestVisible="False"/></Border>
+                      <Grid.RowDefinitions><RowDefinition Height="150"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <Border Background="#0B0D10" IsHitTestVisible="False" Padding="4"><Image Source="{Binding Thumb}" Stretch="Uniform" IsHitTestVisible="False"/></Border>
                       <StackPanel Grid.Row="1" Margin="12,10,12,12" IsHitTestVisible="False">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding DateText}" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,4,0,7"/>
-                        <TextBlock Text="{Binding Snippet}" Foreground="#B5BEC9" FontSize="11" TextWrapping="Wrap" MaxHeight="42"/>
+                        <TextBlock Text="{Binding DateText}" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,5,0,7"/>
+                        <TextBlock Text="{Binding Snippet}" Foreground="#B5BEC9" FontSize="11" TextWrapping="Wrap" MaxHeight="36"/>
                       </StackPanel>
                       <Button Grid.RowSpan="2" Panel.ZIndex="0" Tag="{Binding}" Click="Result_Click" Style="{StaticResource CardHitAreaButtonStyle}" ToolTip="Görsel ayrıntılarını aç"/>
                       <Button Grid.Row="0" Panel.ZIndex="1" Tag="{Binding}" Click="FavoriteCard_Click" Width="36" Height="36" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" FontSize="19" Content="{Binding FavoriteMark}" Foreground="{Binding FavoriteBrush}" Background="#1A1F26" BorderBrush="#343C48" ToolTip="Favorilere ekle / çıkar"/>
@@ -157,17 +163,25 @@
       <Grid>
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
-          <RowDefinition Height="200"/>
+          <RowDefinition Height="216"/>
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
           <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <DockPanel Margin="2,0,0,14">
-          <TextBlock Text="ÖNİZLEME" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold"/>
-          <Button Content="↗" ToolTip="Dosyayı aç" DockPanel.Dock="Right" Padding="7,4" Click="Open_Click"/>
-        </DockPanel>
-        <Border Grid.Row="1" Background="#090B0E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" Padding="6">
-          <Image x:Name="PreviewImage" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <Grid Margin="2,0,0,14">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="ÖNİZLEME" FontSize="10" Foreground="{StaticResource Muted}" FontWeight="Bold" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Content="↗" ToolTip="Dosyayı aç" Padding="9,5" Click="Open_Click"/>
+        </Grid>
+        <Border Grid.Row="1" Background="#0B0D10" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="14" ClipToBounds="True" Padding="8">
+          <Grid>
+            <Image x:Name="PreviewImage" Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+            <StackPanel x:Name="PreviewPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+              <Border Width="46" Height="46" CornerRadius="15" Background="#171D26" HorizontalAlignment="Center" Margin="0,0,0,10"><TextBlock Text="▧" FontSize="22" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <TextBlock Text="Bir görsel seç" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+              <TextBlock Text="Önizleme burada görünecek" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Grid>
         </Border>
         <StackPanel Grid.Row="2" Margin="2,16,2,0">
           <DockPanel>
