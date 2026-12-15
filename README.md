@@ -9,6 +9,7 @@ Windows masaüstü için yerel ekran görüntüsü arşivi. Klasörlerini seç, 
 - Her görsel kartında yıldızla favoriye ekleme; arama sonuçlarında da çalışır.
 - Hızlı filtreler: favoriler, birebir kopyalar, dosya tarihi bugün olanlar ve dosyası bulunamayan kayıtlar.
 - Görsel önizlemesi, dosya konumunu açma, kişisel etiket ve notlar.
+- Koyu arayüz; üstteki Ara düğmesi veya Ctrl+K ile açılan arama ve doğal oranlı önizleme.
 - İzlenen klasör değişince arşivi günceller. Değişmeyen dosyaları tekrar OCR işlemez.
 - SQLite + FTS5 indeks; asıl görseller hiçbir zaman taşınmaz veya değiştirilmez.
 

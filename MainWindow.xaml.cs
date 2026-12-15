@@ -37,7 +37,17 @@ public partial class MainWindow : Window
         _watchDebounce=new DispatcherTimer{Interval=TimeSpan.FromSeconds(3)};_watchDebounce.Tick+=async (_,_)=>{_watchDebounce.Stop();if(_busy)_watchDebounce.Start();else await StartScanAsync();};
         Loaded+=async (_,_)=>{UpdateNavigationState();await LoadFoldersAsync(); await RefreshAsync();};
         Closed+=(_,_)=>{foreach(var watcher in _watchers)watcher.Dispose();_scanCts?.Cancel();};
-        PreviewKeyDown+=(s,e)=>{if(e.Key==Key.K&&(Keyboard.Modifiers&ModifierKeys.Control)!=0){SearchBox.Focus();SearchBox.SelectAll();e.Handled=true;} if(e.Key==Key.Escape){SearchBox.Clear();Keyboard.ClearFocus();}};
+        PreviewKeyDown+=(s,e)=>
+        {
+            if(e.Key==Key.K&&(Keyboard.Modifiers&ModifierKeys.Control)!=0)
+            {
+                OpenSearch();e.Handled=true;
+            }
+            else if(e.Key==Key.Escape&&SearchPanel.Visibility==Visibility.Visible)
+            {
+                _=CloseSearchAsync();e.Handled=true;
+            }
+        };
     }
     private async Task LoadFoldersAsync(){var folders=await _store.GetFoldersAsync();FolderList.ItemsSource=folders;ResetWatchers(folders);}
     private void ResetWatchers(IEnumerable<string> folders)
@@ -100,12 +110,30 @@ public partial class MainWindow : Window
     }
     private void Search_TextChanged(object sender,TextChangedEventArgs e){_debounce.Stop();_debounce.Start();}
     private async void Search_KeyDown(object sender,KeyEventArgs e){if(e.Key==Key.Enter){_debounce.Stop();await RefreshAsync();}}
+    private void OpenSearch()
+    {
+        SearchPanel.Visibility=Visibility.Visible;
+        SearchToggleButton.Background=(Brush)FindResource("Hover");
+        SearchToggleButton.BorderBrush=(Brush)new BrushConverter().ConvertFromString("#3A4658")!;
+        SearchBox.Focus();SearchBox.SelectAll();
+    }
+    private async void SearchToggle_Click(object sender,RoutedEventArgs e)
+    {
+        if(SearchPanel.Visibility==Visibility.Visible)await CloseSearchAsync();
+        else OpenSearch();
+    }
+    private async Task CloseSearchAsync()
+    {
+        _debounce.Stop();SearchBox.Clear();SearchPanel.Visibility=Visibility.Collapsed;
+        SearchToggleButton.ClearValue(Button.BackgroundProperty);SearchToggleButton.ClearValue(Button.BorderBrushProperty);
+        Keyboard.ClearFocus();await RefreshAsync();
+    }
     private void SetMode(string mode){_mode=mode;_folderScope=null;UpdateNavigationState();}
     private void UpdateNavigationState()
     {
-        var accent=(Brush)new BrushConverter().ConvertFromString("#1677E8")!;
-        var active=(Brush)new BrushConverter().ConvertFromString("#EAF2FC")!;
-        var activeBorder=(Brush)new BrushConverter().ConvertFromString("#D7E5F7")!;
+        var accent=(Brush)new BrushConverter().ConvertFromString("#91B9FF")!;
+        var active=(Brush)new BrushConverter().ConvertFromString("#1A2638")!;
+        var activeBorder=(Brush)new BrushConverter().ConvertFromString("#2A3F5B")!;
         var idle=(Brush)FindResource("Text");
         void Paint(Button button,bool selected){button.Background=selected?active:Brushes.Transparent;button.BorderBrush=selected?activeBorder:Brushes.Transparent;button.Foreground=selected?accent:idle;button.FontWeight=selected?FontWeights.SemiBold:FontWeights.Normal;}
         Paint(AllButton,_mode=="all");Paint(FavoritesNavButton,_mode=="favorites");Paint(DuplicatesNavButton,_mode=="duplicates");Paint(TodayNavButton,_mode=="today");Paint(MissingNavButton,_mode=="missing");

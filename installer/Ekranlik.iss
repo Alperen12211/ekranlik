@@ -1,5 +1,5 @@
 #define ProductName "Ekranlık"
-#define ProductVersion "1.0.1"
+#define ProductVersion "1.0.2"
 #define ProductExe "EkranArsivi.exe"
 
 [Setup]
@@ -23,7 +23,7 @@ SolidCompression=yes
 LZMANumBlockThreads=4
 CloseApplications=yes
 CloseApplicationsFilter={#ProductExe}
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.2.0
 VersionInfoCompany=Ekranlık
 VersionInfoDescription=Ekranlık Windows kurulumu
 VersionInfoProductName=Ekranlık
